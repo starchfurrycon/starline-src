@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+
+# 运行期/构建产物（不入库）
+cache/
+data/
+build/
+dist/
+src/
+*.bak
+*.log
+selftest.log
+starline-error.log
+*.spec.bak
+
+# 前端预览底图由 tools/make_preview.py 生成
+assets/preview/
+
+# 开发素材（体积大 / 需自备，见 README「仓库内容」）
+research/
+assets/source-images/
+assets/strokes/

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="dark">
+<title>Starline</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="shell">
+
+  <header id="bar" class="pywebview-drag-region">
+    <span class="brand"><i class="mark"></i>STARLINE</span>
+    <i id="close" class="x" title="关闭（Esc）"></i>
+  </header>
+
+  <p class="cap">地图</p>
+
+  <div id="maps" class="maps" role="radiogroup" aria-label="地图">
+    <div class="map" data-region="xysg" role="radio" aria-checked="true" tabindex="0">
+      <i class="glyph"></i>
+      <span class="name">新芽山谷</span>
+      <span class="tag">xysg</span>
+    </div>
+    <div class="map" data-region="fls" role="radio" aria-checked="false" tabindex="0">
+      <i class="glyph"></i>
+      <span class="name">弗利斯城邦</span>
+      <span class="tag">fls</span>
+    </div>
+  </div>
+
+  <div class="spacer"></div>
+
+  <button id="act" type="button">
+    <i class="ico"></i><span id="act-label">开始导航</span>
+  </button>
+
+  <footer id="foot">
+    <i id="dot"></i><span id="status">待机</span>
+  </footer>
+
+</div>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,182 @@
+/* Starline｜极小主窗。
+   一屏只有：二选一地图 + 一个动作 + 一行状态。
+   字体 Inter / JetBrains Mono（SIL OFL 1.1），图标 Lucide（ISC），
+   均随包落地在 assets/，不使用任何外部网络资源。 */
+@font-face{
+  font-family:"Inter";font-style:normal;font-weight:400;font-display:swap;
+  src:url("assets/inter-latin-400.woff2") format("woff2");
+}
+@font-face{
+  font-family:"Inter";font-style:normal;font-weight:500;font-display:swap;
+  src:url("assets/inter-latin-500.woff2") format("woff2");
+}
+@font-face{
+  font-family:"Inter";font-style:normal;font-weight:600;font-display:swap;
+  src:url("assets/inter-latin-600.woff2") format("woff2");
+}
+@font-face{
+  font-family:"Starline Mono";font-style:normal;font-weight:500;font-display:swap;
+  src:url("assets/jetbrains-mono-latin-500.woff2") format("woff2");
+}
+
+:root{
+  --bg:#080D12;
+  --line:#16232C;
+  --line-2:#22333D;
+  --fg:#E6F0F5;
+  --fg-2:#9CB0BB;
+  --fg-3:#5F727D;
+  --cyan:#8FE9F2;
+  --gold:#FFD37A;
+  --warn:#FF8E6B;
+  --ui:"Inter","Segoe UI Variable Text","Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+  --mono:"Starline Mono",ui-monospace,Consolas,monospace;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:var(--bg);color:var(--fg);overflow:hidden;
+  font:400 12px/1.4 var(--ui);font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;user-select:none;cursor:default;
+}
+i{display:block;font-style:normal}
+
+#shell{
+  position:fixed;inset:0;display:flex;flex-direction:column;
+  padding:16px 18px 14px;
+  border:1px solid var(--line);
+  background:
+    radial-gradient(260px 140px at 6% -22%, rgba(143,233,242,.06), transparent 72%),
+    radial-gradient(240px 160px at 114% 120%, rgba(118,148,255,.05), transparent 72%),
+    linear-gradient(180deg,#0A1118 0%,#070B10 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035);
+}
+/* 顶部一道极淡的青色高光，代替标题栏装饰 */
+#shell::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(143,233,242,.55),transparent);
+  opacity:.5;pointer-events:none;
+}
+
+/* ---------------------------------------------------------------- 顶栏 */
+#bar{display:flex;align-items:center;justify-content:space-between;height:16px}
+.brand{
+  display:flex;align-items:center;gap:8px;
+  font-size:9.5px;font-weight:600;line-height:1;letter-spacing:.24em;color:#B4C7D1;
+}
+.brand .mark{
+  width:11px;height:11px;background:var(--cyan);opacity:.85;
+  -webkit-mask:url("assets/icon-compass.svg") center/contain no-repeat;
+  mask:url("assets/icon-compass.svg") center/contain no-repeat;
+}
+.x{
+  width:16px;height:16px;margin-right:-4px;cursor:pointer;opacity:0;
+  background:var(--fg-3);
+  -webkit-mask:url("assets/icon-x.svg") center/9px 9px no-repeat;
+  mask:url("assets/icon-x.svg") center/9px 9px no-repeat;
+  transition:opacity .16s,background .16s;
+}
+#shell:hover .x{opacity:.42}
+.x:hover{opacity:.95;background:var(--fg)}
+
+/* ---------------------------------------------------------------- 选图 */
+.cap{
+  margin:15px 0 7px;font-size:9px;font-weight:500;line-height:1;
+  letter-spacing:.22em;color:var(--fg-3);
+}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.map{
+  position:relative;display:flex;flex-direction:column;justify-content:space-between;
+  height:72px;padding:10px 11px;border-radius:7px;cursor:pointer;
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,#0C151C,#0A1016);
+  transition:border-color .16s,background .16s,box-shadow .16s;
+}
+.map:hover{border-color:var(--line-2);background:linear-gradient(180deg,#0E1921,#0A1016)}
+.map .glyph{
+  width:13px;height:13px;opacity:.7;background:var(--fg-3);
+  -webkit-mask:url("assets/icon-map-pin.svg") center/contain no-repeat;
+  mask:url("assets/icon-map-pin.svg") center/contain no-repeat;
+  transition:background .16s,opacity .16s;
+}
+.map .name{
+  font-size:12.5px;font-weight:500;line-height:1.2;letter-spacing:.01em;
+  color:var(--fg-2);transition:color .16s;
+}
+.map .tag{
+  font-family:var(--mono);font-size:8.5px;font-weight:500;line-height:1;
+  letter-spacing:.12em;color:#3C4E58;text-transform:uppercase;transition:color .16s;
+}
+.map[aria-checked="true"]{
+  border-color:rgba(143,233,242,.4);
+  background:linear-gradient(180deg,rgba(143,233,242,.1),rgba(143,233,242,.015));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 8px 20px -16px rgba(143,233,242,.75);
+}
+.map[aria-checked="true"] .glyph{background:var(--cyan);opacity:1}
+.map[aria-checked="true"] .name{color:#EAF7FA}
+.map[aria-checked="true"] .tag{color:rgba(143,233,242,.55)}
+.map:focus-visible{outline:1px solid rgba(143,233,242,.55);outline-offset:2px}
+.map[aria-disabled="true"]{opacity:.32;pointer-events:none}
+
+.spacer{flex:1 1 auto;min-height:8px}
+
+/* ---------------------------------------------------------------- 动作 */
+#act{
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;height:42px;border-radius:7px;cursor:pointer;
+  border:1px solid #2B5A66;
+  background:linear-gradient(180deg,#143039,#0E2129);
+  color:#DFF6FA;font-family:var(--ui);font-size:12.5px;font-weight:600;
+  line-height:1;letter-spacing:.06em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 10px 24px -20px rgba(143,233,242,.9);
+  transition:border-color .16s,background .16s,color .16s,opacity .16s,transform .06s;
+}
+#act .ico{
+  width:12px;height:12px;background:currentColor;color:var(--cyan);
+  -webkit-mask:url("assets/icon-play.svg") center/contain no-repeat;
+  mask:url("assets/icon-play.svg") center/contain no-repeat;
+}
+#act:hover:not(:disabled){border-color:#3E7C8B;background:linear-gradient(180deg,#173B46,#10262F)}
+#act:active:not(:disabled){transform:translateY(1px)}
+#act:focus-visible{outline:1px solid rgba(143,233,242,.55);outline-offset:2px}
+
+#act.stop{
+  border-color:rgba(255,211,122,.34);
+  background:linear-gradient(180deg,#241E12,#16120B);
+  color:var(--gold);
+}
+#act.stop .ico{
+  color:var(--gold);
+  -webkit-mask:url("assets/icon-stop.svg") center/contain no-repeat;
+  mask:url("assets/icon-stop.svg") center/contain no-repeat;
+}
+#act.stop:hover{border-color:rgba(255,211,122,.62);background:linear-gradient(180deg,#2C2415,#1A1509)}
+#act:disabled{opacity:.5;cursor:default;border-color:var(--line);background:#0B1218;color:var(--fg-3)}
+#act:disabled .ico{color:var(--fg-3)}
+
+/* ---------------------------------------------------------------- 状态 */
+#foot{
+  display:flex;align-items:center;gap:7px;margin-top:13px;height:12px;
+  font-size:10px;line-height:1;letter-spacing:.08em;color:var(--fg-3);
+}
+#dot{
+  width:5px;height:5px;border-radius:50%;background:#33454F;
+  transition:background .2s,box-shadow .2s,opacity .2s;
+}
+#status{transition:color .2s}
+#foot.wait #dot{background:var(--gold);animation:pulse 1.6s ease-in-out infinite}
+#foot.nav #dot{background:var(--cyan);box-shadow:0 0 0 3px rgba(143,233,242,.1);animation:pulse 1.5s ease-in-out infinite}
+#foot.off #dot{background:var(--gold);box-shadow:0 0 0 3px rgba(255,211,122,.1)}
+#foot.dead #dot{background:var(--warn)}
+#foot.nav #status{color:#BBD9E0}
+#foot.off #status{color:var(--gold)}
+#foot.dead #status{color:var(--warn)}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* 系统里关掉动画就别闪：状态点改为纯色 */
+@media (prefers-reduced-motion:reduce){
+  #foot.wait #dot,#foot.nav #dot{animation:none;opacity:1}
+  #act{transition:none}
+}

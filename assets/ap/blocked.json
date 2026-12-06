@@ -1,0 +1,108 @@
+{
+  "schema": 1,
+  "updated": "2026-12-04",
+  "note": "不可达区域规格。坐标一律是 8192 画布像素（与 assets/poi、assets/regions 同一套：画布左上原点、x 向东、y 向南）。被 starline/apdata.py 读取后栅格化成掩膜。",
+  "sources": {
+    "bounds": "ap-map 主 bundle 的 scene 常量表 rl[scene].bounds（世界米）→ 按同一 transform 换算成画布矩形。xysg/fls 的矩形恰好等于整张 8192 画布，所以它只排除画布之外，不排除岛内任何东西。",
+    "outline": "assets/regions/{xysg,fls}.json —— promilia.wiki RegionExplorationData 的人工标定子区域多边形（5 块 / 4 块），由 starline/apdata 以 with_outline=True 叠加。",
+    "manual": "本文件 polygons —— 人工标定。依据 = 8192 底图目视 + 站点全类别点位空缺度（cv2.distanceTransform：站点 6009/5879 个点位的最大空白盘）。"
+  },
+  "regions": {
+    "xysg": {
+      "name": "新芽山谷",
+      "scene": 100,
+      "bounds": {
+        "world": {
+          "minX": -1039,
+          "maxX": 1061,
+          "minZ": -1094,
+          "maxZ": 1006
+        },
+        "canvas": [
+          0,
+          0,
+          8192,
+          8192
+        ]
+      },
+      "polygons": [
+        {
+          "id": "xysg-center-basin",
+          "name": "中央大谷底（空气墙）",
+          "enabled": true,
+          "confidence": "medium",
+          "reason": "玩家反馈：新芽山谷中央的大谷底有空气墙，进不去也出不来；站点与底图都没有把它标成禁区。",
+          "evidence": {
+            "map": "底图中心 (≈4000,4020) 是一个大漩涡/塌陷盆地，半径 ≈560px（144m），周围是抬升的台地。",
+            "markers": "站点 6009 个点位在该圆内 0 个；圆外最近的点位距离 913px（234m），三类目标最近 978/1076/992px。",
+            "method": "cv2.distanceTransform 在 promilia 轮廓内求最大空白盘：r=926px，中心 (3996,4020)。"
+          },
+          "shape": {
+            "type": "circle",
+            "center": [
+              3996,
+              4020
+            ],
+            "r": 560
+          }
+        },
+        {
+          "id": "xysg-center-clearance",
+          "name": "谷底外周空白环（未证实，默认不启用）",
+          "enabled": false,
+          "confidence": "low",
+          "reason": "r=913px 内同样没有任何点位，但环上是否真的不可走没有实机证据；启用会把谷底边缘的绕行路一起挡掉。",
+          "evidence": {
+            "markers": "空白盘半径 926px（轮廓内最大值），中心同上。"
+          },
+          "shape": {
+            "type": "circle",
+            "center": [
+              3996,
+              4020
+            ],
+            "r": 900
+          }
+        }
+      ]
+    },
+    "fls": {
+      "name": "弗利斯城邦",
+      "scene": 101,
+      "bounds": {
+        "world": {
+          "minX": -650,
+          "maxX": 1850,
+          "minZ": -650,
+          "maxZ": 1850
+        },
+        "canvas": [
+          0,
+          0,
+          8192,
+          8192
+        ]
+      },
+      "polygons": [
+        {
+          "id": "fls-giant-crater",
+          "name": "东部巨型坑体（未证实，默认不启用）",
+          "enabled": false,
+          "confidence": "low",
+          "reason": "底图 (≈6180,3560) 是一个半径 ≈880px 的巨型坑体，坑内有完整地貌细节（崖壁、植被），更像是一片没被采集过的可走盆地，而不是禁入区。站点在该处 995px 内无任何点位，既可能是不可达，也可能是没探索。没有实机证据前只登记、不进掩膜。",
+          "evidence": {
+            "markers": "坑心 300m 内点位 0；周边空白盘在 995px 以上。"
+          },
+          "shape": {
+            "type": "circle",
+            "center": [
+              6180,
+              3560
+            ],
+            "r": 880
+          }
+        }
+      ]
+    }
+  }
+}
